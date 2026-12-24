@@ -18,9 +18,9 @@ decision from the file.
 - Write all the text in Simplified Technical English. Use full names in the code, not `ctx` or `repo`.
 - Run the full tests with `-DforkCount=6`. When a test fails only with 6 processes, run its class alone first.
 - End each commit message with the attribution line of the session.
-- A `diff` block shows the change of a file that exists. Apply it to the commit `089a5db` or later.
+- A `diff` block shows the change of a file that exists.
 
-The code of this plan passed the full build and the command `self-check` in a temporary copy of `089a5db`.
+The code of this plan passed the full build and the command `self-check` in a temporary copy of `main`.
 
 ## Files
 

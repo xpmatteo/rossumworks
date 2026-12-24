@@ -5,6 +5,7 @@ import com.meterian.factory.agent.CredentialMismatchException;
 import com.meterian.factory.agent.PhaseRequest;
 import com.meterian.factory.agent.SessionReport;
 import com.meterian.factory.github.Issue;
+import com.meterian.factory.state.ActionType;
 import com.meterian.factory.state.IssueRecord;
 import java.nio.file.Path;
 import java.util.Map;
@@ -64,8 +65,9 @@ final class RetrospectiveAction implements Action {
 
     private SessionReport askTheAgent(IssueRecord record, Path worktree)
             throws AgentException, CredentialMismatchException {
-        return services.phaseRunner().runPhase(new PhaseRequest(record.issueNumber(), record.sessionId(), false,
-                worktree, version.prompts().retrospective(), version.allowedTools()).asReadOnly());
+        return services.phaseRunner().runPhase(new PhaseRequest(record.issueNumber(),
+                ActionType.RETROSPECTIVE, record.sessionId(), false, worktree, version.prompts().retrospective(),
+                version.allowedTools()).asReadOnly());
     }
 
     /** The session has no tool that writes, but a hook of the repository can still change the reviewed files. */
