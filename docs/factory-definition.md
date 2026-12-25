@@ -37,7 +37,7 @@ build command of your repository, adds `run.sh`, and opens the PR `factory/setup
 
 | Key | Required | Description |
 |-----|----------|-------------|
-| `version` | yes | The version of the format. The only value is `1`. |
+| `version` | yes | The version of the format: `1` or `2`. This page describes version 1. [Version 2](factory-definition-version-2.md) has other names for the prompts of `coding`. |
 | `workflow` | yes | The state machine of the issues. See section 3. |
 | `build` | yes | The build command. See section 12. |
 | `claude` | yes | The tools that the agent can use. See section 12. |
@@ -760,7 +760,7 @@ When the error is in a state or a key, the message names it.
 
 | Rule | Example message |
 |------|-----------------|
-| 1. `version` is `1`. No key is unknown, at each level. | `factory.yaml: version 2 is not supported`<br>`factory.yaml: the state build has the unknown key step` |
+| 1. `version` is `1` or `2`. No key is unknown, at each level. | `factory.yaml: version 3 is not supported`<br>`factory.yaml: the state build has the unknown key step` |
 | 2. `start` exists, and its action is `prepare`. A state with `finish` exists. When a state has `merge-gate` or `retrospective`, a state with `build` exists. | `factory.yaml: the start state build has the action build; it needs the action prepare`<br>`factory.yaml: no state has the action finish`<br>`factory.yaml: the state merge has the action merge-gate, but no state has the action build; the action build pushes the branch and opens the pull request` |
 | 3. Each action type is in one state at most, except `approval`. | `factory.yaml: the states build and build-again both have the action build; an action other than approval is in one state at most` |
 | 4. Each state has `column`. No column is `queued`. | `factory.yaml: the state build has no column`<br>`factory.yaml: the state build has the column queued, which the factory keeps for new issues` |

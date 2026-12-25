@@ -9,21 +9,22 @@ import java.util.regex.Pattern;
 /** Reads the action of a state and its prompt files. It keeps the text of each prompt file once. */
 final class ActionReader {
 
-    static final String RESUME_PROMPT = "resume";
-
     private static final Set<String> ACTION_KEYS = Set.of("type", "prompts");
     private static final Set<String> MERGE_GATE_KEYS = Set.of("type", "prompts", "mode");
-    private static final List<String> REQUIRED_CODING_PROMPTS = List.of("implement", "fix", "continue");
+    private static final List<String> REQUIRED_CODING_PROMPTS = List.of(FixedPromptNames.IMPLEMENT,
+            FixedPromptNames.FIX, FixedPromptNames.CONTINUE);
     private static final List<String> REQUIRED_RISK_PROMPTS = List.of("risk");
     private static final List<String> REQUIRED_RETROSPECTIVE_PROMPTS = List.of("retrospective");
     private static final Pattern REVIEW_NAME = Pattern.compile("[a-z0-9]+(-[a-z0-9]+)*");
 
     private final DefinitionFiles files;
     private final Map<String, String> promptTexts;
+    private final DefinitionFormat format;
 
-    ActionReader(DefinitionFiles files, Map<String, String> promptTexts) {
+    ActionReader(DefinitionFiles files, Map<String, String> promptTexts, DefinitionFormat format) {
         this.files = files;
         this.promptTexts = promptTexts;
+        this.format = format;
     }
 
     ActionDefinition read(String stateName, DefinitionNode action) throws DefinitionException {
@@ -44,14 +45,21 @@ final class ActionReader {
                 "the state " + stateName + " has the unknown action type " + typeName));
     }
 
-    private static void verifyPromptNames(String stateName, ActionType type, Set<String> names)
+    private void verifyPromptNames(String stateName, ActionType type, Set<String> names)
             throws DefinitionException {
         switch (type) {
-            case CODING -> verifyFixedPrompts(stateName, names, REQUIRED_CODING_PROMPTS, Set.of(RESUME_PROMPT));
+            case CODING -> verifyCodingPrompts(stateName, names);
             case RISK -> verifyFixedPrompts(stateName, names, REQUIRED_RISK_PROMPTS, Set.of());
             case RETROSPECTIVE -> verifyFixedPrompts(stateName, names, REQUIRED_RETROSPECTIVE_PROMPTS, Set.of());
             case REVIEWS -> verifyReviewNames(stateName, names);
             default -> verifyFixedPrompts(stateName, names, List.of(), Set.of());
+        }
+    }
+
+    /** The names of version 2 depend on the other states, so MovePromptRules checks them. */
+    private void verifyCodingPrompts(String stateName, Set<String> names) throws DefinitionException {
+        if (format == DefinitionFormat.VERSION_1) {
+            verifyFixedPrompts(stateName, names, REQUIRED_CODING_PROMPTS, Set.of(FixedPromptNames.RESUME));
         }
     }
 

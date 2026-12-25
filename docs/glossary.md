@@ -48,6 +48,7 @@ When a new document needs a new term, add the term to this page first.
 | normal target branch | The branch in `merge.target-branch` of the definition, for example `main`. |
 | note | A short text that the worker writes in the status comment. The card shows the newest note. |
 | paused entry | An entry into a state whose action started, and that a question of the agent or an Enter stops for a live conversation. The return with `continue` continues it, so the limit of the state does not count it again. See [Factory definition](factory-definition.md), section 8. |
+| pending prompt | The prompt that the next `coding` action gives to the agent. The status comment keeps it until the prompt ran. See [Factory definition](factory-definition.md), section 6.2. |
 | phase | One run of `claude` in a session. The agent uses one session for all its phases. Each review and each risk check has its own session with one phase. |
 | previous | The last state with an action that does not wait for you. See [Factory definition](factory-definition.md). |
 | provider | The source of the access to Claude for the `claude` sessions, and of the payment: your Claude subscription, or an Anthropic API key. See [Providers](providers.md). |

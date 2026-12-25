@@ -40,8 +40,6 @@ import com.meterian.factory.ownership.LostIssues;
 import com.meterian.factory.ownership.OwnershipGuard;
 import com.meterian.factory.ownership.OwnershipLostException;
 import com.meterian.factory.prompt.Finding;
-import com.meterian.factory.prompt.PromptLibrary;
-import com.meterian.factory.prompt.PromptTexts;
 import com.meterian.factory.reviews.RecordedReview;
 import com.meterian.factory.reviews.ReviewResultsStore;
 import com.meterian.factory.state.CheckRunWait;
@@ -2747,7 +2745,7 @@ class IssueWorkflowTest {
         assertThat(secondRun.newSession()).isFalse();
         assertThat(secondRun.sessionId()).isEqualTo(live.sessionId());
         assertThat(secondRun.prompt())
-                .isEqualTo(new PromptLibrary(PromptTexts.from(BuiltInDefinition.load()), "main").continueAfterConversation());
+                .isEqualTo(readContinuePrompt());
         assertThat(implemented.afterConversation()).isFalse();
         assertThat(implemented.state()).isEqualTo("build");
         assertThat(advanceUntilWaiting(workflow, implemented).state()).isEqualTo("done");
@@ -2931,7 +2929,7 @@ class IssueWorkflowTest {
         assertThat(built.afterConversation()).isFalse();
         assertThat(agent.requests()).hasSize(6);
         assertThat(agent.requests().get(5).prompt()).contains("Missing input check")
-                .isNotEqualTo(new PromptLibrary(PromptTexts.from(BuiltInDefinition.load()), "main").continueAfterConversation());
+                .isNotEqualTo(readContinuePrompt());
     }
 
     @Test
@@ -3048,7 +3046,7 @@ class IssueWorkflowTest {
 
         workflow.advance(continued);
 
-        String continuePrompt = new PromptLibrary(PromptTexts.from(BuiltInDefinition.load()), "main").continueAfterConversation();
+        String continuePrompt = readContinuePrompt();
         assertThat(agent.requests()).hasSize(6);
         assertThat(agent.requests().get(5).prompt()).startsWith(continuePrompt).contains("Missing input check");
     }
@@ -3713,5 +3711,9 @@ class IssueWorkflowTest {
         assertThat(record.state()).isEqualTo("waits-for-approval");
         assertThat(record.notes()).contains(RetrospectiveAction.NO_SESSION_NOTE);
         assertThat(agent.requests()).hasSize(5);
+    }
+
+    private static String readContinuePrompt() {
+        return BuiltInDefinition.load().promptText("prompts/continue.md");
     }
 }

@@ -40,6 +40,7 @@
   },
   {
     "name": "com.meterian.factory.state.PendingPrompt",
+    "allDeclaredConstructors": true,
     "allDeclaredFields": true,
     "allDeclaredMethods": true
   },

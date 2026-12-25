@@ -77,7 +77,7 @@ public final class MainRecordReader {
         record.set("entries", createEntries(phase, fixLoops));
         // Main keeps the fix prompt in .factory/fix-prompt.md, not in the findings file: the implement prompt runs.
         if (phase.equals(IMPLEMENT_PHASE) && fixLoops > 0) {
-            record.put("pendingPrompt", PendingPrompt.IMPLEMENT.name());
+            record.put("pendingPrompt", PendingPrompt.IMPLEMENT.recordName());
         }
         record.set("reviews", lowerReviewNames(json.path("reviews")));
         record.set("live", convertLive(json.path("live")));

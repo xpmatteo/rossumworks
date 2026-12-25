@@ -14,7 +14,7 @@ final class DefinitionRules {
     private DefinitionRules() {
     }
 
-    static void verify(WorkflowDefinition workflow) throws DefinitionException {
+    static void verify(WorkflowDefinition workflow, DefinitionFormat format) throws DefinitionException {
         verifyStart(workflow);
         verifyFinish(workflow);
         verifyBuildForAction(workflow, ActionType.MERGE_GATE);
@@ -27,7 +27,10 @@ final class DefinitionRules {
         for (StateDefinition state : workflow.states().values()) {
             verifyTargets(workflow, state);
         }
-        verifyResumePrompt(workflow);
+        switch (format) {
+            case VERSION_1 -> verifyResumePrompt(workflow);
+            case VERSION_2 -> MovePromptRules.verify(workflow);
+        }
     }
 
     private static void verifyStart(WorkflowDefinition workflow) throws DefinitionException {
@@ -152,7 +155,7 @@ final class DefinitionRules {
         }
     }
 
-    /** Rule 11: the coding state needs resume when an entry into it has no findings. */
+    /** Rule 11 for version 1: the coding state needs resume when an entry into it has no findings. */
     private static void verifyResumePrompt(WorkflowDefinition workflow) throws DefinitionException {
         Optional<StateDefinition> codingState = workflow.findStateWithAction(ActionType.CODING);
         if (codingState.isEmpty() || hasResumePrompt(codingState.get())) {
@@ -178,7 +181,7 @@ final class DefinitionRules {
     }
 
     private static boolean hasResumePrompt(StateDefinition codingState) {
-        return codingState.action().orElseThrow().promptPaths().containsKey(ActionReader.RESUME_PROMPT);
+        return codingState.action().orElseThrow().promptPaths().containsKey(FixedPromptNames.RESUME);
     }
 
     private static void verifyEntryNeedsNoResume(WorkflowDefinition workflow, StateDefinition codingState,

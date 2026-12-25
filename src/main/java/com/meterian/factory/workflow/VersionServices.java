@@ -2,6 +2,7 @@ package com.meterian.factory.workflow;
 
 import com.meterian.factory.build.BuildSettings;
 import com.meterian.factory.configuration.FactoryConfiguration;
+import com.meterian.factory.definition.CodingPromptNames;
 import com.meterian.factory.definition.FactoryDefinition;
 import com.meterian.factory.merge.Merger;
 import com.meterian.factory.merge.ReviewedCommit;
@@ -15,8 +16,9 @@ import java.util.List;
  * The helpers of one definition version. They use the merge target, the prompts, the build, and the allowed tools
  * of the version, so an issue keeps them when a new version comes.
  */
-record VersionServices(PromptLibrary prompts, BuildSettings build, List<String> allowedTools,
-                       String mergeTargetBranch, Merger merger, ConflictResolution conflictResolution,
+record VersionServices(PromptLibrary prompts, CodingPromptNames codingPromptNames,
+                       BuildSettings build,
+                       List<String> allowedTools, String mergeTargetBranch, Merger merger, ConflictResolution conflictResolution,
                        IssueWorkspace workspace, PullRequestPublisher pullRequestPublisher,
                        ReviewedCommit reviewedCommit, ReviewRound reviewRound) {
 
@@ -31,7 +33,8 @@ record VersionServices(PromptLibrary prompts, BuildSettings build, List<String> 
         Merger merger = new Merger(services.git(), services.gitHub(), services.buildRunner(), clone,
                 mergeTargetBranch, build, gatekeeperDirectory, services.mergeRetryDelay(), services.ownershipGuard(),
                 definition.requiredChecks());
-        return new VersionServices(prompts, build, definition.allowedTools(), mergeTargetBranch, merger,
+        return new VersionServices(prompts, CodingPromptNames.of(definition.workflow()), build, definition.allowedTools(),
+                mergeTargetBranch, merger,
                 new ConflictResolution(services.git(), mergeTargetBranch),
                 new IssueWorkspace(configuration, services.git(), mergeTargetBranch),
                 new PullRequestPublisher(services.gitHub(), services.git(), mergeTargetBranch, gatekeeperDirectory,
