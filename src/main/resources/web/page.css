@@ -710,9 +710,7 @@ button {
 }
 
 .note {
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
     color: var(--text-muted);
     font-size: 0.85rem;
 }
