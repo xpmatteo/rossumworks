@@ -48,6 +48,7 @@ When a new document needs a new term, add the term to this page first.
 | normal target branch | The branch in `merge.target-branch` of the definition, for example `main`. |
 | note | A short text that the worker writes in the status comment. The card shows the newest note. |
 | paused entry | An entry into a state whose action started, and that a question of the agent or an Enter stops for a live conversation. The return with `continue` continues it, so the limit of the state does not count it again. See [Factory definition](factory-definition.md), section 8. |
+| pending prompt | The prompt that the next `coding` action gives to the agent. The status comment keeps it until the prompt ran. See [Factory definition](factory-definition.md), section 6.2. |
 | phase | One run of `claude` in a session. The agent uses one session for all its phases. Each review and each risk check has its own session with one phase. |
 | previous | The last state with an action that does not wait for you. See [Factory definition](factory-definition.md). |
 | provider | The source of the access to Claude for the `claude` sessions, and of the payment: your Claude subscription, or an Anthropic API key. See [Providers](providers.md). |
@@ -77,4 +78,5 @@ When a new document needs a new term, add the term to this page first.
 | work folder | The folder of the worker, in `work-directory` of `worker.yaml`. The default is `~/.rossumworks/<owner>-<name>`. |
 | worker | The program that runs on your machine: the jar or the native program. It reads the issues on GitHub and does the work of the factory. |
 | workflow | The states of an issue, and the transitions between them. The definition holds it. |
+| workflow graph | A picture of the workflow: the states, and the moves between them. The command `graph` shows it. See [Factory definition](factory-definition.md#31-the-workflow-graph). |
 | you | The person who runs the factory. |

@@ -3,6 +3,7 @@ package com.meterian.factory.prompt;
 import com.meterian.factory.github.Issue;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,24 +20,19 @@ public final class PromptLibrary {
         this.base = "origin/" + mergeTargetBranch;
     }
 
-    public String implement(Issue issue) {
-        return render("implement", texts.implement(), Map.of("issue", IssueFence.fence(issue)));
+    public boolean hasCodingPrompt(String promptName) {
+        return texts.coding().containsKey(promptName);
     }
 
-    /** The prompt of the agent in charge after a live conversation. The conversation has the details. */
-    public String continueAfterConversation() {
-        return render("continue", texts.continueAfterConversation(), Map.of());
-    }
-
-    public String fix(List<Finding> findings) {
-        return render("fix", texts.fix(), Map.of("findings", FindingsFence.fence(findings)));
-    }
-
-    /** The prompt of the agent for an entry into the coding state with an event without the findings of a fix. */
-    public String resume(List<Finding> findings) {
-        String template = texts.resume().orElseThrow(
-                () -> new IllegalStateException("The definition has no prompt resume"));
-        return render("resume", template, Map.of("findings", FindingsFence.fence(findings)));
+    /** Without findings, {{findings}} is empty: no earlier action gave a result. */
+    public String coding(String promptName, Issue issue, Optional<List<Finding>> findings) {
+        String template = texts.coding().get(promptName);
+        if (template == null) {
+            throw new IllegalStateException("The definition has no coding prompt " + promptName);
+        }
+        return render(promptName, template, Map.of(
+                "issue", IssueFence.fence(issue),
+                "findings", findings.map(FindingsFence::fence).orElse("")));
     }
 
     /** The names of the reviews of the definition, in its order. */

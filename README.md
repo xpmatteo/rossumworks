@@ -171,6 +171,7 @@ Before you start it, upgrade all the factories of the repository. See [A factory
 | [A factory for one feature](docs/feature-factory.md) | work on a large feature on its own branch |
 | [Events](docs/events.md) | watch the worker from a script or a monitoring agent, or see the time and the cost of the issues |
 | [Factory definition](docs/factory-definition.md) | change the workflow, the prompts, the build, or the target branch of the merges |
+| [Factory definition, version 2](docs/factory-definition-version-2.md) | select the prompt of the agent for each move to the coding state |
 | [Legal considerations](docs/legal-considerations.md) | know the terms of Anthropic about the providers |
 | [FAQ](docs/faq.md) | find the answer to a frequent question |
 | [Glossary](docs/glossary.md) | find the meaning of a term in these documents |

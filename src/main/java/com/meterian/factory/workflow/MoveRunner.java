@@ -1,5 +1,6 @@
 package com.meterian.factory.workflow;
 
+import com.meterian.factory.definition.CodingPromptNames;
 import com.meterian.factory.definition.FactoryDefinition;
 import com.meterian.factory.definition.OnAnyState;
 import com.meterian.factory.definition.StateDefinition;
@@ -94,15 +95,13 @@ final class MoveRunner {
         if (keepsThePendingPrompt(workflow.onAnyState(), source, target)) {
             return record;
         }
-        Optional<ActionType> sourceType = source.actionType();
-        if (sourceType.isPresent() && event.filter(found -> sourceType.get().carriesFindings(found.event())).isPresent()) {
-            return withPendingFindings(record, PendingPrompt.FIX, event.get().findings(), worktree);
+        CodingPromptNames names = CodingPromptNames.of(workflow);
+        if (source.actionType().equals(Optional.of(ActionType.PREPARE))) {
+            return record.withPendingPrompt(new PendingPrompt(names.newSession()));
         }
-        if (sourceType.equals(Optional.of(ActionType.PREPARE))) {
-            return record.withPendingPrompt(PendingPrompt.IMPLEMENT);
-        }
+        String promptName = names.nameForMove(source, event.map(ActionResult.Event::event));
         List<Finding> findings = event.map(ActionResult.Event::findings).orElse(List.of());
-        return withPendingFindings(record, PendingPrompt.RESUME, findings, worktree);
+        return withPendingFindings(record, new PendingPrompt(promptName), findings, worktree);
     }
 
     private static boolean keepsThePendingPrompt(OnAnyState onAnyState, StateDefinition source, Target target) {

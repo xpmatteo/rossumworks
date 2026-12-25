@@ -37,7 +37,7 @@ build command of your repository, adds `run.sh`, and opens the PR `factory/setup
 
 | Key | Required | Description |
 |-----|----------|-------------|
-| `version` | yes | The version of the format. The only value is `1`. |
+| `version` | yes | The version of the format: `1` or `2`. This page describes version 1. [Version 2](factory-definition-version-2.md) has other names for the prompts of `coding`. |
 | `workflow` | yes | The state machine of the issues. See section 3. |
 | `build` | yes | The build command. See section 12. |
 | `claude` | yes | The tools that the agent can use. See section 12. |
@@ -73,6 +73,25 @@ workflow:
 | `states` | yes | The states, by name. You choose the names and the number of states. |
 
 The word `previous` has a special meaning (section 4.2). A state cannot have this name.
+
+### 3.1 The workflow graph
+
+The command `graph` shows the workflow as a [workflow graph](glossary.md) in your browser:
+
+```
+rossumworks graph [--definition <folder>]
+```
+
+With the jar, write `java -jar rossumworks-<version>.jar` in place of `rossumworks`.
+
+- Without `--definition`, the command reads the folder `.factory` of the current folder, also when you did not
+  commit your changes. Without this folder, it shows the built-in definition.
+- An arrow to the `coding` state shows the prompt that the agent gets, for version 1 and for version 2.
+- The command writes the file `workflow-graph.html` into the current folder. It replaces an earlier file. Do not
+  commit this file.
+- The command opens the file with the command `open` of your system. If no browser opens, open the file yourself.
+- The page loads the program Mermaid from `cdn.jsdelivr.net`, so the browser needs the network. The page does not
+  send your workflow to a server.
 
 ## 4. A state
 
@@ -760,7 +779,7 @@ When the error is in a state or a key, the message names it.
 
 | Rule | Example message |
 |------|-----------------|
-| 1. `version` is `1`. No key is unknown, at each level. | `factory.yaml: version 2 is not supported`<br>`factory.yaml: the state build has the unknown key step` |
+| 1. `version` is `1` or `2`. No key is unknown, at each level. | `factory.yaml: version 3 is not supported`<br>`factory.yaml: the state build has the unknown key step` |
 | 2. `start` exists, and its action is `prepare`. A state with `finish` exists. When a state has `merge-gate` or `retrospective`, a state with `build` exists. | `factory.yaml: the start state build has the action build; it needs the action prepare`<br>`factory.yaml: no state has the action finish`<br>`factory.yaml: the state merge has the action merge-gate, but no state has the action build; the action build pushes the branch and opens the pull request` |
 | 3. Each action type is in one state at most, except `approval`. | `factory.yaml: the states build and build-again both have the action build; an action other than approval is in one state at most` |
 | 4. Each state has `column`. No column is `queued`. | `factory.yaml: the state build has no column`<br>`factory.yaml: the state build has the column queued, which the factory keeps for new issues` |

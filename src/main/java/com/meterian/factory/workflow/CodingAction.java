@@ -18,9 +18,9 @@ import java.util.Optional;
 final class CodingAction implements Action {
 
     static final String QUESTION_NOTE = "The agent has a question.";
-    /** The issue must not stay trapped: after the block, continue runs the implement prompt. */
+    /** The issue must not stay trapped: after the block, continue gives the full task again. */
     static final String MISSING_FINDINGS_NOTE = "The findings of the pending prompt are missing."
-            + " The next continue runs the implement prompt.";
+            + " The next continue gives the agent the full task again.";
 
     private final ActionServices services;
     private final VersionServices version;
@@ -42,9 +42,10 @@ final class CodingAction implements Action {
         }
         FactoryFolder factoryFolder = new FactoryFolder(worktree);
         Optional<ImplementPrompt.Choice> prompt =
-                ImplementPrompt.choose(version.prompts(), issue, record, factoryFolder);
+                ImplementPrompt.choose(version.prompts(), version.codingPromptNames(), issue, record, factoryFolder);
         if (prompt.isEmpty()) {
-            return ActionResult.block(record.withPendingPrompt(PendingPrompt.IMPLEMENT), MISSING_FINDINGS_NOTE);
+            return ActionResult.block(record.withPendingPrompt(
+                    new PendingPrompt(version.codingPromptNames().newSession())), MISSING_FINDINGS_NOTE);
         }
         ActionResult result = runAgentSession(issue, record, worktree, factoryFolder, prompt.get().text());
         return addPromptName(result, prompt.get().name());

@@ -71,6 +71,7 @@ class MainTest {
     private static final String USAGE = "Usage: rossumworks run [--config <file> | --defaults] [--definition <folder>] "
             + "[--feature <issue> --feature-branch <branch>]\n"
             + "       rossumworks stats [--config <file> | --defaults]\n"
+            + "       rossumworks graph [--definition <folder>]\n"
             + "       rossumworks hash-password\n"
             + "       rossumworks create [--repository owner/name]\n"
             + "       [--work-directory <path>] [--web <address:port> | --no-web]\n"
@@ -637,6 +638,33 @@ class MainTest {
 
         assertThat(exitCode).isEqualTo(Main.EXIT_FAILURE);
         assertThat(errorBytes.toString(StandardCharsets.UTF_8)).isEqualToNormalizingNewlines(USAGE + "\n");
+    }
+
+    private int showGraph(String... arguments) {
+        return Main.showGraph(arguments, temporaryDirectory, file -> { }, output, errors);
+    }
+
+    @Test
+    void graphWritesTheFileOfTheWorkflowGraph() {
+        assertThat(showGraph("graph")).isEqualTo(Main.EXIT_SUCCESS);
+
+        assertThat(temporaryDirectory.resolve("workflow-graph.html")).exists();
+    }
+
+    @Test
+    void graphRefusesTheOtherOptionsOfRun() {
+        assertThat(showGraph("graph", "--defaults")).isEqualTo(Main.EXIT_FAILURE);
+
+        assertThat(errorBytes.toString(StandardCharsets.UTF_8)).isEqualToNormalizingNewlines(USAGE + "\n");
+    }
+
+    @Test
+    void graphTellsWhenTheDefinitionDoesNotLoad() throws IOException {
+        Files.createDirectories(temporaryDirectory.resolve(".factory"));
+
+        assertThat(showGraph("graph")).isEqualTo(Main.EXIT_FAILURE);
+
+        assertThat(errorBytes.toString(StandardCharsets.UTF_8)).contains(".factory/factory.yaml does not exist");
     }
 
     @Test
