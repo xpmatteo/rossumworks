@@ -74,6 +74,25 @@ workflow:
 
 The word `previous` has a special meaning (section 4.2). A state cannot have this name.
 
+### 3.1 The workflow graph
+
+The command `graph` shows the workflow as a [workflow graph](glossary.md) in your browser:
+
+```
+rossumworks graph [--definition <folder>]
+```
+
+With the jar, write `java -jar rossumworks-<version>.jar` in place of `rossumworks`.
+
+- Without `--definition`, the command reads the folder `.factory` of the current folder, also when you did not
+  commit your changes. Without this folder, it shows the built-in definition.
+- An arrow to the `coding` state shows the prompt that the agent gets, for version 1 and for version 2.
+- The command writes the file `workflow-graph.html` into the current folder. It replaces an earlier file. Do not
+  commit this file.
+- The command opens the file with the command `open` of your system. If no browser opens, open the file yourself.
+- The page loads the program Mermaid from `cdn.jsdelivr.net`, so the browser needs the network. The page does not
+  send your workflow to a server.
+
 ## 4. A state
 
 ```yaml

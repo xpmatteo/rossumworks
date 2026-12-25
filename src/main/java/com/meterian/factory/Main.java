@@ -20,6 +20,7 @@ import com.meterian.factory.configuration.WebSettings;
 import com.meterian.factory.definition.BuiltInDefinition;
 import com.meterian.factory.definition.DefinitionChoice;
 import com.meterian.factory.definition.DefinitionCopies;
+import com.meterian.factory.definition.DefinitionException;
 import com.meterian.factory.definition.DefinitionReport;
 import com.meterian.factory.definition.DefinitionLookup;
 import com.meterian.factory.definition.DefinitionSource;
@@ -42,6 +43,8 @@ import com.meterian.factory.git.ProcessGit;
 import com.meterian.factory.github.GitHubClient;
 import com.meterian.factory.github.GitHubException;
 import com.meterian.factory.github.HttpGitHubClient;
+import com.meterian.factory.graph.FileOpener;
+import com.meterian.factory.graph.GraphCommand;
 import com.meterian.factory.ownership.GitHubOwnershipGuard;
 import com.meterian.factory.ownership.LostIssues;
 import com.meterian.factory.ownership.OwnershipGuard;
@@ -109,7 +112,7 @@ import java.util.function.Supplier;
 
 /**
  * The command line: run [--config <file> | --defaults] [--definition <folder>]
- * [--feature <issue> --feature-branch <branch>], stats, hash-password, or create.
+ * [--feature <issue> --feature-branch <branch>], stats, graph, hash-password, or create.
  */
 public final class Main {
 
@@ -119,8 +122,11 @@ public final class Main {
 
     private static final String STATS_COMMAND = "stats";
     private static final String STATS_COMMAND_LINE = "rossumworks stats [--config <file> | --defaults]";
+    private static final String GRAPH_COMMAND = "graph";
+    private static final String GRAPH_COMMAND_LINE = "rossumworks graph [--definition <folder>]";
     private static final String USAGE = RunOptions.USAGE + "\n"
             + "       " + STATS_COMMAND_LINE + "\n"
+            + "       " + GRAPH_COMMAND_LINE + "\n"
             + "       rossumworks hash-password\n"
             + "       " + CreateOptions.COMMAND_LINE + "\n"
             + "       rossumworks self-check\n"
@@ -205,6 +211,10 @@ public final class Main {
                     Path.of("").toAbsolutePath());
             System.exit(showStatistics(arguments, finder, System.out, System.err));
         }
+        if (isGraphCommand(arguments)) {
+            System.exit(showGraph(arguments, Path.of("").toAbsolutePath(), FileOpener::openWithSystemCommand,
+                    System.out, System.err));
+        }
         System.exit(run(arguments, System.getenv(), System.err));
     }
 
@@ -259,6 +269,39 @@ public final class Main {
         try {
             RunOptions options = RunOptions.parse(STATS_COMMAND, arguments);
             if (options.definitionFolder().isEmpty() && options.feature().isEmpty()) {
+                return options;
+            }
+        } catch (StartupException exception) {
+            throw new StartupException(USAGE);
+        }
+        throw new StartupException(USAGE);
+    }
+
+    static boolean isGraphCommand(String[] arguments) {
+        return arguments.length >= 1 && arguments[0].equals(GRAPH_COMMAND);
+    }
+
+    /** Shows the workflow graph in the browser. It needs no configuration and no token. */
+    static int showGraph(String[] arguments, Path currentFolder, FileOpener fileOpener, PrintStream output,
+                         PrintStream errors) {
+        try {
+            Optional<Path> definitionFolder = readGraphOptions(arguments).verifyDefinitionFolder();
+            new GraphCommand(currentFolder, fileOpener, output, errors).run(definitionFolder);
+            return EXIT_SUCCESS;
+        } catch (StartupException | DefinitionException exception) {
+            errors.println(exception.getMessage());
+            return EXIT_FAILURE;
+        } catch (IOException exception) {
+            errors.println("The file of the workflow graph cannot be written: " + exception.getMessage());
+            return EXIT_FAILURE;
+        }
+    }
+
+    /** Only the option --definition of run. */
+    private static RunOptions readGraphOptions(String[] arguments) throws StartupException {
+        try {
+            RunOptions options = RunOptions.parse(GRAPH_COMMAND, arguments);
+            if (options.configurationFile().isEmpty() && !options.defaults() && options.feature().isEmpty()) {
                 return options;
             }
         } catch (StartupException exception) {

@@ -78,4 +78,5 @@ When a new document needs a new term, add the term to this page first.
 | work folder | The folder of the worker, in `work-directory` of `worker.yaml`. The default is `~/.rossumworks/<owner>-<name>`. |
 | worker | The program that runs on your machine: the jar or the native program. It reads the issues on GitHub and does the work of the factory. |
 | workflow | The states of an issue, and the transitions between them. The definition holds it. |
+| workflow graph | A picture of the workflow: the states, and the moves between them. The command `graph` shows it. See [Factory definition](factory-definition.md#31-the-workflow-graph). |
 | you | The person who runs the factory. |
